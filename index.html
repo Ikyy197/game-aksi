@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEON SWARM: OVERDRIVE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hidden">
+    <div class="xp-bar-wrap">
+      <div id="xpBarFill" class="xp-bar-fill"></div>
+      <span id="xpLevelBadge" class="xp-level-badge">LV 1</span>
+    </div>
+
+    <div class="hud-top">
+      <div class="hud-loadout">
+        <div id="hudWeapons" class="slot-row"></div>
+        <div id="hudPassives" class="slot-row"></div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hudTimer" class="hud-timer">00:00</div>
+        <div id="hudStageBadge" class="hud-stage-badge">SECTOR 01</div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-stat"><span class="label">KILLS</span><span id="hudKills">0</span></div>
+        <div class="hud-stat gold"><span class="label">GOLD</span><span id="hudGold">0</span></div>
+        <button id="btnHudMute" class="icon-btn" title="Toggle Sound">🔊</button>
+        <button id="btnPause" class="icon-btn" title="Pause (ESC / P)">⏸</button>
+      </div>
+    </div>
+
+    <!-- BOSS HP BAR -->
+    <div id="bossHud" class="boss-hud hidden">
+      <div id="bossName" class="boss-name">OMEGA CORE OVERLORD</div>
+      <div class="boss-bar-wrap">
+        <div id="bossHpFill" class="boss-bar-fill"></div>
+        <span id="bossHpText" class="boss-hp-text">100%</span>
+      </div>
+    </div>
+
+    <!-- EVENT BANNER -->
+    <div id="hudBanner" class="hud-banner hidden"></div>
+
+    <!-- BOTTOM PLAYER STATUS -->
+    <div class="hud-bottom">
+      <div class="status-panel">
+        <div class="bar-label-row">
+          <span>INTEGRITY</span>
+          <span id="hpText">100 / 100</span>
+        </div>
+        <div class="hp-bar-wrap">
+          <div id="hpBarFill" class="hp-bar-fill"></div>
+        </div>
+        <div class="bar-label-row small">
+          <span>DASH [SPACE]</span>
+          <span id="dashText">READY</span>
+        </div>
+        <div class="dash-bar-wrap">
+          <div id="dashBarFill" class="dash-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIRTUAL TOUCH CONTROLS -->
+    <div id="touchJoystick" class="touch-joystick hidden">
+      <div id="joystickKnob" class="joystick-knob"></div>
+    </div>
+    <button id="btnTouchDash" class="touch-dash hidden">DASH</button>
+  </div>
+
+  <!-- MAIN MENU -->
+  <div id="modalMainMenu" class="modal">
+    <div class="panel menu-panel">
+      <div class="logo-sub">CYBERNETIC SURVIVAL PROTOCOL</div>
+      <h1 class="game-title">NEON SWARM<br /><span>OVERDRIVE</span></h1>
+      <div class="gold-pill">CREDITS: <strong id="menuGold">0</strong> G</div>
+      <div class="menu-actions">
+        <button id="btnOpenDeploy" class="btn btn-primary">DEPLOY RUN</button>
+        <button id="btnOpenArmory" class="btn btn-secondary">ARMORY SHOP</button>
+        <button id="btnOpenBestiary" class="btn btn-secondary">BESTIARY</button>
+        <button id="btnMenuMute" class="btn btn-ghost">AUDIO: ON</button>
+      </div>
+      <div class="controls-hint">
+        <span>WASD / ARROWS</span> Move &nbsp;|&nbsp; <span>SPACE</span> Dash &nbsp;|&nbsp; <span>ESC / P</span> Pause &nbsp;|&nbsp; Auto-Fire Enabled
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO & STAGE DEPLOY SELECT -->
+  <div id="modalDeploy" class="modal hidden">
+    <div class="panel wide-panel">
+      <div class="panel-header">
+        <h2>MISSION DEPLOYMENT</h2>
+        <div class="gold-pill">CREDITS: <strong id="deployGold">0</strong> G</div>
+      </div>
+      <div class="deploy-section">
+        <h3>1. SELECT OPERATIVE</h3>
+        <div id="heroGrid" class="card-grid cols-4"></div>
+      </div>
+      <div class="deploy-section">
+        <h3>2. SELECT SECTOR</h3>
+        <div id="stageGrid" class="card-grid cols-3"></div>
+      </div>
+      <div class="panel-footer">
+        <button id="btnBackFromDeploy" class="btn btn-ghost">BACK</button>
+        <button id="btnStartRun" class="btn btn-primary">INITIATE DROP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARMORY SHOP -->
+  <div id="modalArmory" class="modal hidden">
+    <div class="panel wide-panel">
+      <div class="panel-header">
+        <h2>CYBER ARMORY (PERMANENT)</h2>
+        <div class="gold-pill">CREDITS: <strong id="armoryGold">0</strong> G</div>
+      </div>
+      <div id="armoryGrid" class="card-grid cols-4"></div>
+      <div class="panel-footer">
+        <button id="btnBackFromArmory" class="btn btn-ghost">BACK</button>
+        <button id="btnArmoryRefund" class="btn btn-danger">REFUND ALL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BESTIARY -->
+  <div id="modalBestiary" class="modal hidden">
+    <div class="panel wide-panel">
+      <div class="panel-header">
+        <h2>THREAT BESTIARY</h2>
+        <span class="muted">DATABASE &amp; KILL TELEMETRY</span>
+      </div>
+      <div id="bestiaryGrid" class="card-grid cols-3"></div>
+      <div class="panel-footer">
+        <button id="btnBackFromBestiary" class="btn btn-ghost">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL-UP DRAFT -->
+  <div id="modalLevelUp" class="modal hidden">
+    <div class="panel draft-panel">
+      <div class="draft-header">
+        <div class="logo-sub">SYSTEM OVERCLOCK</div>
+        <h2 id="levelUpTitle">LEVEL 2 — SELECT MODULE</h2>
+      </div>
+      <div id="draftCards" class="draft-grid"></div>
+      <div class="draft-actions">
+        <button id="btnReroll" class="btn btn-secondary">REROLL (<span id="rerollCount">1</span>)</button>
+        <button id="btnBanishMode" class="btn btn-danger">BANISH (<span id="banishCount">1</span>)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVOLUTION / TREASURE CHEST MODAL -->
+  <div id="modalChest" class="modal hidden">
+    <div class="panel chest-panel">
+      <div class="logo-sub">SUPPLY POD BREACHED</div>
+      <h2>TECH CACHE RECOVERED</h2>
+      <div id="chestSpinner" class="chest-spinner">
+        <div class="chest-core">⚡</div>
+      </div>
+      <div id="chestRewardBox" class="chest-reward hidden"></div>
+      <button id="btnClaimChest" class="btn btn-primary hidden">ABSORB MODULE</button>
+    </div>
+  </div>
+
+  <!-- PAUSE & LIVE STATS -->
+  <div id="modalPause" class="modal hidden">
+    <div class="panel wide-panel">
+      <div class="panel-header">
+        <h2>SIMULATION PAUSED</h2>
+        <div class="audio-controls">
+          <label for="pauseVolume">SFX</label>
+          <input id="pauseVolume" type="range" min="0" max="100" value="70" />
+          <button id="btnPauseMute" class="btn btn-ghost btn-sm">MUTE</button>
+        </div>
+      </div>
+      <div class="pause-grid">
+        <div>
+          <h3>ACTIVE LOADOUT</h3>
+          <div id="pauseLoadout" class="pause-loadout"></div>
+        </div>
+        <div>
+          <h3>COMBAT TELEMETRY</h3>
+          <div id="pauseStatsTable" class="stats-table"></div>
+        </div>
+      </div>
+      <div class="panel-footer">
+        <button id="btnQuitRun" class="btn btn-danger">ABORT RUN</button>
+        <button id="btnResume" class="btn btn-primary">RESUME [ESC]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER / VICTORY SUMMARY -->
+  <div id="modalSummary" class="modal hidden">
+    <div class="panel wide-panel">
+      <div class="panel-header">
+        <h2 id="summaryTitle">SIGNAL LOST</h2>
+        <span id="summarySubtitle" class="muted">RUN TELEMETRY</span>
+      </div>
+      <div id="summaryStats" class="summary-stats"></div>
+      <h3>WEAPON DAMAGE BREAKDOWN</h3>
+      <div id="summaryDamageList" class="damage-list"></div>
+      <div class="panel-footer">
+        <button id="btnSummaryMenu" class="btn btn-ghost">MAIN MENU</button>
+        <button id="btnRetryRun" class="btn btn-primary">REDEPLOY</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
